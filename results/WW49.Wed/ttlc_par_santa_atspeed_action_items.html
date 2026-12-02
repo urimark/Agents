@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTLC par_santa (At-Speed) Coverage Improvement Action Plan</title>
+    <style>
+        :root {
+            --bg-page: #0f172a;
+            --bg-card: #1e293b;
+            --bg-subcard: #243247;
+            --bg-hover: rgba(255, 255, 255, 0.04);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --text-highlight: #38bdf8;
+            --border: #334155;
+            --red: #f87171;
+            --red-bg: rgba(248, 113, 113, 0.12);
+            --green: #4ade80;
+            --green-bg: rgba(74, 222, 128, 0.12);
+            --yellow: #facc15;
+            --yellow-bg: rgba(250, 204, 21, 0.12);
+            --blue: #60a5fa;
+            --blue-bg: rgba(96, 165, 250, 0.12);
+            --purple: #c084fc;
+            --purple-bg: rgba(192, 132, 252, 0.12);
+            --code-bg: #0b1120;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1480px; margin: 0 auto; }
+        header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--text-highlight);
+            margin-bottom: 0.5rem;
+        }
+        .meta {
+            color: var(--text-dim);
+            font-size: 0.92rem;
+            line-height: 1.9;
+        }
+        .meta code, code {
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            background: var(--code-bg);
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.84rem;
+            color: #7dd3fc;
+            border: 1px solid var(--border);
+        }
+        .nav-links {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.85rem;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.9rem;
+            background: var(--bg-subcard);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-highlight);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover {
+            background: var(--border);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.9rem;
+            border-radius: 4px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+        .badge-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue); }
+        .badge-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow); }
+        .badge-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+        }
+        .kpi-title {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 0.4rem;
+        }
+        .kpi-val {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+        }
+        .kpi-sub {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+        .val-red { color: var(--red); }
+        .val-green { color: var(--green); }
+        .val-yellow { color: var(--yellow); }
+        .val-blue { color: var(--blue); }
+        .val-purple { color: var(--purple); }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.75rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+        }
+        h2 {
+            font-size: 1.35rem;
+            color: var(--text-highlight);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.75rem;
+        }
+        h3 {
+            font-size: 1.1rem;
+            color: var(--text-main);
+            margin: 1rem 0 0.5rem 0;
+        }
+        p, li { color: var(--text-dim); margin-bottom: 0.5rem; }
+        ul { margin-left: 1.4rem; margin-bottom: 0.75rem; }
+
+        .action-card {
+            background: var(--bg-subcard);
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--blue);
+            border-radius: 8px;
+            padding: 1.4rem 1.5rem;
+            margin-bottom: 1.4rem;
+        }
+        .action-card.p1 { border-left-color: var(--red); }
+        .action-card.p2 { border-left-color: var(--yellow); }
+        .action-card.p3 { border-left-color: var(--blue); }
+        .action-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.75rem;
+        }
+        .action-title {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .action-impact {
+            font-size: 0.84rem;
+            font-weight: 700;
+            padding: 0.25rem 0.7rem;
+            border-radius: 4px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--text-highlight);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            white-space: nowrap;
+        }
+        .evidence-box {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.85rem 1rem;
+            margin: 0.75rem 0;
+            font-size: 0.9rem;
+        }
+        .evidence-title {
+            font-weight: 700;
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 0.4rem;
+        }
+        pre.action-code {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            margin-top: 0.65rem;
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            font-size: 0.84rem;
+            color: #7dd3fc;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+        th {
+            background: #162032;
+            color: var(--text-main);
+            font-weight: 600;
+            text-align: left;
+            padding: 0.8rem 1rem;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+        td {
+            padding: 0.7rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dim);
+        }
+        tr:hover td { background-color: var(--bg-hover); color: var(--text-main); }
+        .text-right { text-align: right; }
+        .font-mono { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.83rem; color: #cbd5e1; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1>TTLC par_santa (At-Speed) — Coverage Improvement Action Plan</h1>
+                <div class="meta">
+                    Generated: <code>2026-12-02</code> &nbsp;|&nbsp;
+                    Baseline Run: <code>TTLC ww48 (90.55% Rel TC)</code> &rarr;
+                    Current Run: <code>TTLC ww49AT1 (92.55% Rel TC)</code> &nbsp;|&nbsp;
+                    Reference: <code>RZL WW26 (92.01% Rel TC)</code>
+                </div>
+                <div class="nav-links">
+                    <a href="atpg_coverage_comparison_report_atspeed.html" class="nav-btn">📊 RZL vs TTLC ww49AT1 (At-Speed) Comparison</a>
+                    <a href="atpg_coverage_report_run_par_santa_atspeed_edt_min_run2.html" class="nav-btn">📄 TTLC ww49AT1 Coverage Report</a>
+                    <a href="atpg_coverage_report_run_par_santa_atspeed_edt_min_run1.html" class="nav-btn">📄 RZL WW26 Coverage Report</a>
+                </div>
+            </div>
+            <div>
+                <span class="badge badge-green">TTLC ww49AT1 Relevant TC: 92.55% (+2.00% vs ww48, +0.54% vs RZL)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- KPI Progression -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-title">Relevant Test Coverage</div>
+            <div class="kpi-val val-green">92.55%</div>
+            <div class="kpi-sub">ww48: 90.55% &rarr; ww49AT1: 92.55% (RZL: 92.01%)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">ATPG Effectiveness</div>
+            <div class="kpi-val val-blue">99.00%</div>
+            <div class="kpi-sub">ww48: 96.66% &rarr; ww49AT1: 99.00% (RZL: 99.99%)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Remaining UC + UO</div>
+            <div class="kpi-val val-yellow">69,700</div>
+            <div class="kpi-sub">11,130 UC + 58,570 UO (Down from 231,024 in ww48)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Remaining Relevant AU</div>
+            <div class="kpi-val val-red">419,761 (6.14%)</div>
+            <div class="kpi-sub">342,896 Unclassified, 35,138 PC, 15,991 SEQ, 11,520 TC</div>
+        </div>
+    </div>
+
+    <!-- Prioritized Action Items -->
+    <div class="card">
+        <h2>
+            <span>Prioritized Engineering Action Items for TTLC par_santa (At-Speed)</span>
+            <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-dim);">5 Evidence-Backed Initiatives</span>
+        </h2>
+
+        <!-- Action Item 1 -->
+        <div class="action-card p1">
+            <div class="action-header">
+                <span class="action-title">Action Item 1 (P1 — Critical): Prevent Early Low-Detection Termination in NCP Phase to Recover UC + UO in santa_tx_gpcfi_ep</span>
+                <span class="action-impact">Target: 69,700 UC+UO Faults (54,617 UO in santa_tx_gpcfi_ep)</span>
+            </div>
+            <p>
+                Enabling <code>NCP_ENABLE = 1</code> in <code>ww49AT1</code> eliminated all <code>275,614</code> <code>AU.MCP</code> faults after Phase 6 and reduced <code>UC+UO</code> from <code>231,024</code> to <code>69,700</code>. However, <strong>93% of all remaining <code>UO</code> faults (<code>54,617</code> of <code>58,570</code>)</strong> sit in <code>/santa0_wrap/santa0/santa_tx_gpcfi_ep</code> (<code>27,634</code> UO, 44.70% TC) and <code>/santa1_wrap/santa1/santa_tx_gpcfi_ep</code> (<code>26,983</code> UO, 44.82% TC).
+            </p>
+            <div class="evidence-box">
+                <div class="evidence-title">Root-Cause Evidence (par_santa.edt.tr.xxxx.atpg.x_tessent.partition.log)</div>
+                <ul>
+                    <li>During <code>ATPGphaseNCP</code> in <code>ww49AT1</code>, all three named capture procedures (<code>ncp_post_c2hclk_div2_4cycle</code>, <code>6cycle</code>, <code>8cycle</code>) were stopped early by Tessent's low-detection threshold:<br>
+                    <code>// Note: Ineffective pattern generation detected. Terminating ATPG using capture procedure ncp_post_c2hclk_div2_8cycle.</code></li>
+                    <li>When <code>ncp_post_c2hclk_div2_8cycle</code> terminated, <code>97,687</code> faults were still in the active list and patterns were still detecting 113–360 faults per 64-pattern batch, leaving <code>62,509</code> faults in <code>UC+UO.Unclassified</code> and <code>7,137</code> in <code>UC+UO.UNS</code> (whereas in RZL, <code>8cycle</code> ran to completion leaving <code>0</code> <code>UC+UO.Unclassified</code> and <code>99.99%</code> effectiveness).</li>
+                    <li>Additionally, line 16 of TTLC <code>proj_common/atpg_files/par_santa.ncp.tp</code> has <code>//pulse __freerunning_clocks SHIFT_CLOCK_RISE_TIME SHIFT_CLOCK_WIDTH;</code> commented out (active in RZL).</li>
+                </ul>
+            </div>
+            <pre class="action-code"># 1. In proj_common/atpg_files/par_santa.ncp_atpg.do, disable low-detection cutoff and raise abort limit:
+set_atpg_limits -Check_low_detection OFF -Pattern_count OFF -Cpu_seconds 300000
+set_abort_limit 500
+
+# 2. In proj_common/atpg_files/par_santa.ncp.tp (line 16), verify free-running DOP clock pulsing for gpcfi_tx_data_ep FIFOs.</pre>
+        </div>
+
+        <!-- Action Item 2 -->
+        <div class="action-card p1">
+            <div class="action-header">
+                <span class="action-title">Action Item 2 (P1 — High Impact): Align FDR_mcp 4-Cycle uclk Exceptions vs. False-Path (AU.FP) Handling on santa_regs &amp; CCF_VCCR_RET_ncdecs_regs</span>
+                <span class="action-impact">Target: +39,546 AU Gap vs RZL (+22,850 in santa_regs, +11,865 in ncdecs_regs, +4,831 in ncevents_regs)</span>
+            </div>
+            <p>
+                The two largest sub-blocks where TTLC <code>ww49AT1</code> has higher post-disposition <code>AU</code> than RZL are <code>/santa1_wrap/santa1/santa_misc/santa_regs_top/santa_regs</code> (<code>71,530</code> AU / 57.02% TC in TTLC vs <code>48,680</code> AU / 67.44% TC in RZL) and <code>/ncu/ncdecs/CCF_VCCR_RET_ncdecs_regs</code> (<code>46,631</code> AU / 61.57% TC in TTLC vs <code>34,766</code> AU / 69.16% TC in RZL).
+            </p>
+            <div class="evidence-box">
+                <div class="evidence-title">Root-Cause Evidence (Fault List &amp; x_statistics.ncp_phase.rpt.gz Comparison)</div>
+                <ul>
+                    <li>In <strong>RZL</strong>, <code>19,680</code> faults in <code>santa_regs</code> and <code>7,668</code> faults in <code>CCF_VCCR_RET_ncdecs_regs</code> (<code>49,132</code> total in <code>par_santa</code>) are classified as <code>AU.FP</code> (False Paths), which Tessent <strong>deletes from the relevant coverage denominator</strong>.</li>
+                    <li>In <strong>TTLC <code>ww49AT1</code></strong>, only <code>148</code> faults are <code>AU.FP</code>. Instead, <code>par_santa.sdc</code> lines <strong>6685</strong> and <strong>6688</strong> define 4-cycle <code>uclk</code> multicycle paths (<code>set_multicycle_path 4 -setup -comment {FDR_mcp,uclk,default} -through [get_pins {*santa_regs/*_ret_buffer/* *CCF_VCCR_RET_ncdecs_regs/*}]</code>), which generate <strong>104.4M and 43.3M Xs</strong> (Paths #1 and #2 in <code>x_statistics.ncp_phase.rpt.gz</code>).</li>
+                    <li>When <code>set_capture_procedures on -all</code> runs during the NCP phase (which only pulses <code>c2hclk_div2</code> and forces <code>uclk</code> to 0), Tessent converts those <code>275,614</code> <code>AU.MCP</code> faults into <code>AU.Unclassified</code> (<code>40,378</code> in Phase 6 &rarr; <code>402,245</code> in NCP), keeping them in the relevant denominator as coverage loss.</li>
+                </ul>
+            </div>
+            <pre class="action-code"># Option A: Convert non-functional retention/override 4-cycle FDR_mcp paths to false paths (matching RZL's AU.FP exclusion),
+# or disposition uclk AU.MCP faults prior to the NCP phase in user_atpg.do:
+write_faults $ATPG_RECIPE_DIR/faultlist/par_santa.uclk_mcp_disp.faults.gz -class AU.MCP -noeq -replace
+# Then include par_santa.uclk_mcp_disp.faults.gz in do_fault_disposition (-change_class AU.DISPOSITION).</pre>
+        </div>
+
+        <!-- Action Item 3 -->
+        <div class="action-card p2">
+            <div class="action-header">
+                <span class="action-title">Action Item 3 (P2 — High): Remove Temporary pma_vccr_retention_sleep_local_vnnaon Pin Constraint in par_santa.do</span>
+                <span class="action-impact">Target: 6,942 AU.PC Faults (#1 Pin Constraint in TTLC)</span>
+            </div>
+            <p>
+                In TTLC <code>detailed_coverage.rpt</code>, <code>sbo_pma/pma_vccr_retention_sleep_local_vnnaon_pport C0</code> is the single largest <code>AU.PC</code> contributor (<code>6,942</code> faults, accounting for nearly the entire <code>+6,886</code> <code>AU.PC</code> excess in <code>santa_regs</code> over RZL).
+            </p>
+            <div class="evidence-box">
+                <div class="evidence-title">Root-Cause Evidence (proj_common/atpg_files/par_santa.do lines 158–160)</div>
+                <ul>
+                    <li>TTLC <code>par_santa.do</code> contains a temporary constraint at the end of the file that is not present in RZL:<br>
+                    <code>#temp</code><br>
+                    <code>add_primary_inputs sbo_pma/pma_vccr_retention_sleep_local_vnnaon</code><br>
+                    <code>add_input_constraints sbo_pma/pma_vccr_retention_sleep_local_vnnaon -c0</code></li>
+                    <li>In RZL, this signal is controlled through scan / <code>fscan_isol_ctrl</code> without a hard <code>-c0</code> pin constraint, producing <code>0</code> <code>AU.PC</code> faults.</li>
+                </ul>
+            </div>
+            <pre class="action-code"># In TTLC proj_common/atpg_files/par_santa.do (lines 158-160), comment out the #temp block:
+#add_primary_inputs sbo_pma/pma_vccr_retention_sleep_local_vnnaon
+#add_input_constraints sbo_pma/pma_vccr_retention_sleep_local_vnnaon -c0</pre>
+        </div>
+
+        <!-- Action Item 4 -->
+        <div class="action-card p2">
+            <div class="action-header">
+                <span class="action-title">Action Item 4 (P2 — Medium): Address Top AU.TC Tied-Cell Blockers (i_fscan_extest &amp; uscan_mode_latch_reg)</span>
+                <span class="action-impact">Target: 6,074 AU.TC Faults (52.7% of all AU.TC in TTLC)</span>
+            </div>
+            <p>
+                Over half of TTLC's <code>11,520</code> <code>AU.TC</code> faults originate from two IJTAG/TDR control latches tied in internal mode:
+            </p>
+            <div class="evidence-box">
+                <div class="evidence-title">Root-Cause Evidence (detailed_coverage.rpt AU.TC Breakdown)</div>
+                <ul>
+                    <li><code>/clst_ultiscan_santa_pd_vccr/i_ult_parctl/i_fscan_extest/tdr_out_inter_reg_0</code> (<code>T0</code>): <strong>5,492 faults</strong> (0.08%)</li>
+                    <li><code>/cdu_santa_vnnaon/cdu_santa_vnnaon_ijtag_tessent_tdr_usc_tdr_inst/uscan_mode_latch_reg</code> (<code>T1</code>): <strong>582 faults</strong> (0.01%)</li>
+                </ul>
+            </div>
+            <pre class="action-code"># Verify that faults gated by i_fscan_extest/tdr_out_inter_reg_0 (T0 in internal _min mode)
+# are included in par_santa.basic_disp_faults.gz for _min or merged from the _max (extest) run.</pre>
+        </div>
+
+        <!-- Action Item 5 -->
+        <div class="action-card p3">
+            <div class="action-header">
+                <span class="action-title">Action Item 5 (P3 — Hygiene): Fix Missing Trailing Wildcard in add_nofaults.do &amp; Clean Up 331 Invalid SDC Exception Objects</span>
+                <span class="action-impact">Target: Non-Scan FIFO Latch Tie Faults &amp; 331 Unmatched SDC Exceptions</span>
+            </div>
+            <div class="evidence-box">
+                <div class="evidence-title">Root-Cause Evidence (add_nofaults.do &amp; partition.log)</div>
+                <ul>
+                    <li>In TTLC <code>proj_common/atpg_files/add_nofaults.do</code>, <code>delete_nofaults *GENERIC_FIFO*noscan_latch_BufferLineInnnH_line_i -inst -verbose</code> is missing the trailing <code>*</code> (present in RZL), failing to match bit-blasted <code>FIFO_LINE_*_noscan_latch_BufferLineInnnH_line_i_GEN_SEQ_VEC_*</code> instances.</li>
+                    <li>In <code>par_santa.edt.tr.xxxx.atpg.x_tessent.partition.log</code>, Tessent warns: <code>Warning: 331 of 470 timing exceptions have invalid design object names</code> (e.g. <code>c2hclk_VIRTUAL</code>, <code>c2hclk_div2_VIRTUAL</code>, <code>dtfclk_1600_atspeed_VIRTUAL</code>).</li>
+                </ul>
+            </div>
+            <pre class="action-code"># 1. In TTLC proj_common/atpg_files/add_nofaults.do:
+delete_nofaults *GENERIC_FIFO*noscan_latch_BufferLineInnnH_line_i* -inst -verbose
+
+# 2. Audit unmatched SDC paths in:
+#    reports/par_santa.fp.dbg.rpt.gz
+#    reports/par_santa.mcp.dbg.rpt.gz</pre>
+        </div>
+    </div>
+
+    <!-- Summary Table of Target Sub-Blocks -->
+    <div class="card">
+        <h2>
+            <span>Summary of TTLC ww49AT1 Improvement Targets by Sub-Block</span>
+            <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-dim);">Sorted by Recoverable Fault Volume</span>
+        </h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Target Hierarchy / Bucket</th>
+                        <th>TTLC ww49AT1 Loss</th>
+                        <th>RZL WW26 Reference</th>
+                        <th>Dominant Fault Class</th>
+                        <th>Action Item</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="font-mono"><strong>/santa0_wrap/santa0/santa_tx_gpcfi_ep</strong><br><strong>/santa1_wrap/santa1/santa_tx_gpcfi_ep</strong></td>
+                        <td class="font-mono val-yellow">54,617 UO + 5,704 UC<br>(44.7% TC)</td>
+                        <td class="font-mono val-green">95 UO + 0 UC<br>(62.5% TC)</td>
+                        <td class="font-mono">UC+UO.Unclassified<br>UC+UO.UNS</td>
+                        <td><strong>Action Item 1</strong>: Prevent early low-detection termination in <code>ncp_post_c2hclk_div2_*</code></td>
+                    </tr>
+                    <tr>
+                        <td class="font-mono"><strong>/santa1_wrap/santa1/santa_misc/santa_regs_top/santa_regs</strong></td>
+                        <td class="font-mono val-red">71,530 AU<br>(57.02% TC)</td>
+                        <td class="font-mono val-green">48,680 AU<br>(67.44% TC)</td>
+                        <td class="font-mono">AU.Unclassified (from uclk FDR_mcp)<br>+ 7,018 AU.PC</td>
+                        <td><strong>Action Items 2 &amp; 3</strong>: Align 4-cycle <code>FDR_mcp</code> SDC / disposition &amp; remove <code>#temp</code> sleep pin constraint</td>
+                    </tr>
+                    <tr>
+                        <td class="font-mono"><strong>/ncu/ncdecs/CCF_VCCR_RET_ncdecs_regs</strong></td>
+                        <td class="font-mono val-red">46,631 AU<br>(61.57% TC)</td>
+                        <td class="font-mono val-green">34,766 AU<br>(69.16% TC)</td>
+                        <td class="font-mono">AU.Unclassified (from uclk FDR_mcp;<br>7,668 AU.FP in RZL)</td>
+                        <td><strong>Action Item 2</strong>: Align <code>FDR_mcp</code> exception handling with RZL <code>AU.FP</code> exclusion</td>
+                    </tr>
+                    <tr>
+                        <td class="font-mono"><strong>/ncu/ncdfcus/eventb/CCF_VCCR_RET_ncevents_regs</strong></td>
+                        <td class="font-mono val-red">52,618 AU<br>(74.51% TC)</td>
+                        <td class="font-mono val-green">47,787 AU<br>(78.51% TC)</td>
+                        <td class="font-mono">AU.Unclassified / AU.SEQ</td>
+                        <td><strong>Action Item 2</strong>: Include <code>uclk</code> multicycle retention registers in MCP disposition</td>
+                    </tr>
+                    <tr>
+                        <td class="font-mono"><strong>sbo_pma/pma_vccr_retention_sleep_local_vnnaon</strong></td>
+                        <td class="font-mono val-red">6,942 AU.PC</td>
+                        <td class="font-mono val-green">0 AU.PC</td>
+                        <td class="font-mono">AU.PC (C0)</td>
+                        <td><strong>Action Item 3</strong>: Remove <code>#temp</code> <code>-c0</code> constraint in <code>par_santa.do</code></td>
+                    </tr>
+                    <tr>
+                        <td class="font-mono"><strong>/clst_ultiscan_santa_pd_vccr/i_ult_parctl/i_fscan_extest/tdr_out_inter_reg_0</strong></td>
+                        <td class="font-mono val-yellow">5,492 AU.TC</td>
+                        <td class="font-mono">8,146 AU.TC</td>
+                        <td class="font-mono">AU.TC (T0)</td>
+                        <td><strong>Action Item 4</strong>: Waive in <code>_min</code> disposition or merge with <code>_max</code> extest run</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); text-align: center; color: var(--text-dim); font-size: 0.85rem;">
+        Generated by <strong>ATPG Coverage Report Agent</strong> &bull; TTLC par_santa At-Speed Improvement Advisory &bull; Intel CTH DFT Automation
+    </footer>
+</div>
+</body>
+</html>
