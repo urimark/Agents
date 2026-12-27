@@ -21,13 +21,13 @@ Runs the CBB retargeting flow (`main_cbb.py`) through the workspace wrapper `./r
 - `execute main_cbb with fewer args`
 
 ### Inputs
-- **Default flow:** `./run_retargeting.sh` (no arguments)
-- **Single partition:** `--par <partition> --ward-dir <path>`
-- **Partition list:** `--parlist <path>`
-- **Optional overrides:** `--mode <value>`, `--stage-run <value>`, `--ratio <value>`
+- **Required (one of):**
+  - Single partition: `--par <partition> --ward-dir <path>`
+  - Partition list: `--parlist <path>`
+- **Optional overrides:** `--project <value>`, `--mode <value>`, `--stage-run <value>`, `--die <value>`, `--occ <on|off>`, `--fd <on|off>`, `--fivr <on|off>`, `--d2d4 <on|off>`, `--ret-ci <on|off>`, `--ratio <value>`, `--tag <value>`, `--status`
 
 ### Key Features
-- **Safety checks:** Verifies `./run_retargeting.sh`, `--parlist`, and `--ward-dir` exist before execution; supports `--dry-run`.
+- **Safety checks & clean shell:** Verifies `run_retargeting.sh` (at `/nfs/site/proj/cbb/cbbb_sc8_dfx_backup_models1/dfx_models/umark/run_retargeting.sh`), `--parlist`, and `--ward-dir` exist before execution; supports `--dry-run`; launches in a clean environment (`env -i ...`) when invoked from a CTH shell to satisfy the wrapper's `CTH_SESSION_ID`/`CTH_TOOLS_LOADED` guard.
 - **Workbook Flow Override:** Iterates sheets in `Si Content - CBB C0.xlsx` to derive:
   - Mode: `AS` → `atspeed_edt`, `SA` → `stuckat_edt` (with `HIPEN` → `*_hip_en`)
   - OCC flag: `OCC` in sheet name → `occ on`, else `off`
