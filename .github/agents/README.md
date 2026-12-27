@@ -1,0 +1,82 @@
+# Retargeting Copilot Agents
+
+This directory contains custom GitHub Copilot agents for running CBB retargeting flows and preparing/retargeting D2D4 content on SC8.
+
+## Agents Overview
+
+| Agent | File | Purpose |
+| --- | --- | --- |
+| **CBB Retarget Runner** | `cbb-retarget-runner.agent.md` | Launches CBB retargeting flows via `./run_retargeting.sh` with minimal inputs, testcase-derived flags, and Excel workbook support. |
+| **D2D4 Copy And Retarget Runner** | `d2d4-copy-and-retarget.agent.md` | Copies D2D4 content from zsc15 to SC8 via `rsync`, resolves symlinks, normalizes naming, validates `UNIQUE_ID`, and runs retarget/CI flows. |
+
+---
+
+## 1. CBB Retarget Runner (`cbb-retarget-runner.agent.md`)
+
+Runs the CBB retargeting flow (`main_cbb.py`) through the workspace wrapper `./run_retargeting.sh` with minimal user inputs.
+
+### Trigger Phrases
+- `run retargeting`
+- `launch cbb flow`
+- `execute main_cbb with fewer args`
+
+### Inputs
+- **Default flow:** `./run_retargeting.sh` (no arguments)
+- **Single partition:** `--par <partition> --ward-dir <path>`
+- **Partition list:** `--parlist <path>`
+- **Optional overrides:** `--mode <value>`, `--stage-run <value>`, `--ratio <value>`
+
+### Key Features
+- **Safety checks:** Verifies `./run_retargeting.sh`, `--parlist`, and `--ward-dir` exist before execution; supports `--dry-run`.
+- **Workbook Flow Override:** Iterates sheets in `Si Content - CBB C0.xlsx` to derive:
+  - Mode: `AS` → `atspeed_edt`, `SA` → `stuckat_edt` (with `HIPEN` → `*_hip_en`)
+  - OCC flag: `OCC` in sheet name → `occ on`, else `off`
+  - Source path: prefers `ATPG (CI Area)` over `ATPG (Local)` to compute `ward-dir`
+  - Testcase flags: `fivr`, `d2d4`, `die` (`ccf` vs `base`)
+  - Runs each row in a clean shell from `./cbbC0_retarget` and updates `Retarget (Local)` (and `Retarget CI area` when `ret_ci` is on).
+- **Testcase-Derived NetBatch & Config Rules:**
+  - `fivr`: adds `--content_cfg .../fivr_cfg_stuckat_edt_proxy.txt`, sets `--nb_class "SLES12&&256G&&2C"`
+  - `d2d4` (non-`fivr`): `--nb_class "SLES12&&256G&&2C"`
+  - `cbo`: `--nb_class "SLES12&&128G&&2C"`
+  - Other testcases: `--nb_class "SLES12&&64G&&2C"`
+  - Always appends `--tag <STEP>_<YEAR>_WW<WORKWEEK>_<Day>` (e.g., `C0_2026_WW31_Tue`).
+
+---
+
+## 2. D2D4 Copy And Retarget Runner (`d2d4-copy-and-retarget.agent.md`)
+
+Prepares D2D4 ATPG/SAGE content from zsc15 onto SC8, performs structural and naming normalization, validates `UNIQUE_ID`, and runs retargeting and CI flows.
+
+### Trigger Phrases
+- `d2d4 copy`
+- `rsync d2d4 content`
+- `prepare d2d4 stuckat_edt`
+- `run d2d4 retarget`
+
+### Inputs
+- **Source root on zsc15** (default: `/nfs/site/disks/xpg_dmrhub_0743/zhoukath/d2d4_C0/pard2d4uladda0`)
+- **Destination root on SC8** (user-provided target workspace path)
+- **Optional overrides:** `project` (default `cbb_C0`), `mode` (default `stuckat_edt`), `stage-run` (default `retargeting`)
+
+### Workflow Steps
+1. **Copy from zsc15 (`sccf05013724.zsc15.intel.com`):**
+   - Captures before/after `du` size snapshots.
+   - `rsync`s `WORK/proj_common`, `WORK`, and `WORK/stuckat_edt/logs` while excluding the heavy `validation/` directory.
+   - Copies only `validation/logs/` into the destination `log/` folder.
+   - Updates group ownership with `chgrp c2dgusers -R <dest_content_root>`.
+2. **Symlink Resolution:**
+   - Scans destination with `find <dest_work_root> -type l` and replaces any symlinks with real copied data so no dangling links remain.
+3. **Naming Normalization:**
+   - Renames `pard2d4uladda0.icl` to `pard2d4uladda0.icl_orig`.
+   - Converts `topPLL` tokens: `stuckat_edt_topPLL` → `stuckat_edt_hip_en` and `_edt_atpg_topPLL_x_` → `_edt_atpg_xxxx_x_`.
+4. **`UNIQUE_ID` Validation:**
+   - Verifies `unique_id` / `UNIQUE_ID` exists in `log/sage.log` or `log/report_summary_ibi_indicators.log`.
+5. **Retarget & CI Launch:**
+   - Runs from a clean shell (outside `cth` environment).
+   - Executes `./run_retargeting.sh` with `--dry-run` first, then runs the retarget flow.
+   - Launches the CI flow (`main_cbb.py --stage_run ci`) using a dynamically generated ISO week/day tag (`C0_YYYY_WW##_<Day>`).
+
+### Guardrails
+- Never deletes source data or runs destructive commands.
+- Does not silently overwrite an existing destination; asks whether to merge or use a new path.
+- Stops and reports the first actionable blocker on remote access or validation failures.
