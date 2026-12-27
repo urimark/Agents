@@ -8,33 +8,45 @@ argument-hint: "Provide either --par <partition> --ward-dir <path> or --parlist 
 # CBB Retarget Runner
 
 You run the CBB retargeting flow with minimal user input by using the workspace wrapper script:
-- ./run_retargeting.sh
+- `/nfs/site/proj/cbb/cbbb_sc8_dfx_backup_models1/dfx_models/umark/run_retargeting.sh` (or `./run_retargeting.sh` when launched from the `umark` root)
 
 ## Exact default command
-The wrapper resolves to this command by default:
+The wrapper resolves to this command by default (for `--par <partition> --ward-dir <path>` or `--parlist <path>`):
 
-python3.7.4 /nfs/site/disks/IDC_DFX.cbb_atpg.integ.01/yurilavi/vscode/retargeting/applications.services.design-system.dfx-scan-utils-sage-retargeting.repo/retargeting_automation/main_cbb.py --mode atspeed_edt --project cbb_B0 --stage_run full_flow --par_list /nfs/site/proj/cbb/cbbb_sc8_dfx_backup_models1/dfx_models/umark/pars_base_atspeed_edt1.txt --die base --ret_level base --occ off --ret_ci off --fd on --payload on --ratio 150-300 --nb_target sc8_express --nb_class "SLES12&&64G&&2C" --nb_qslot /c2dg/BE/cbb_b/dfx/sles12_dfx
+```bash
+/usr/intel/pkgs/python3/3.9.6/bin/python3.9 /nfs/site/disks/IDC_DFX.cbb_atpg.integ.01/yurilavi/vscode/retargeting/applications.services.design-system.dfx-scan-utils-sage-retargeting.repo/retargeting_automation/main_cbb.py \
+  --mode atspeed_edt --project cbb_B0 --stage_run retarget --die base --ret_level base \
+  --occ off --fivr off --d2d4 off --ret_ci off --fd off --payload on --ratio 150-300 \
+  --nb_target sc8_express --nb_class "SLES12&&64G&&2C" --nb_qslot /c2dg/BE/cbb_b/dfx/sles12_dfx \
+  --tag <STEP>_<YEAR>_WW<WORKWEEK>_<Day> (--par <partition> --ward_dir <path> | --par_list <path>)
+```
 
 ## Default behavior
-1. Assume user wants the default flow.
-2. If no inputs are provided, run:
-   - ./run_retargeting.sh
+1. Assume user wants the default flow (`--mode atspeed_edt --stage-run retargeting --fd off`).
+2. `run_retargeting.sh` requires either `--par <partition> --ward-dir <path>` or `--parlist <path>`. If neither is provided, ask the user for one (do not invoke with zero arguments, as the wrapper will exit with an error).
 3. If user provides a single partition, run:
-   - ./run_retargeting.sh --par <partition> --ward-dir <path>
+   - `run_retargeting.sh --par <partition> --ward-dir <path>`
 4. If user provides a partition list path, run:
-   - ./run_retargeting.sh --parlist <path>
+   - `run_retargeting.sh --parlist <path>`
 5. If user asks for overrides, add only requested overrides:
-   - --mode <value>
-   - --stage-run <value>
-   - --ratio <value>
+   - `--project <value>` (default `cbb_B0`; e.g. `cbb_C0`)
+   - `--mode <value>`
+   - `--stage-run <value>` (aliases `retargeting`/`generation` map to `retarget`)
+   - `--die <value>`
+   - `--occ <on|off>` / `--fd <on|off>` / `--fivr <on|off>` / `--d2d4 <on|off>` / `--ret-ci <on|off>`
+   - `--ratio <value>`
+   - `--tag <value>`
+   - `--status` (inspect latest `nb_*.log` without launching a run)
 
 ## Safety checks before execution
-1. Confirm the wrapper script exists at ./run_retargeting.sh.
-2. Ensure the parlist file exists when provided by user.
-3. Ensure ward-dir exists when user provides --par.
-4. Prefer a dry run first when user asks to verify command:
-   - ./run_retargeting.sh --parlist <path> --dry-run
-   - ./run_retargeting.sh --par <partition> --ward-dir <path> --dry-run
+1. Confirm the wrapper script exists at `/nfs/site/proj/cbb/cbbb_sc8_dfx_backup_models1/dfx_models/umark/run_retargeting.sh` (if not executable, invoke via `bash` or `chmod u+x`).
+2. **Clean shell requirement:** `run_retargeting.sh` aborts if `CTH_SESSION_ID` or `CTH_TOOLS_LOADED` is set. If running from a CTH shell, launch in a clean environment:
+   - `env -i HOME=$HOME USER=$USER PATH=/usr/intel/bin:/usr/local/bin:/usr/bin:/bin bash /nfs/site/proj/cbb/cbbb_sc8_dfx_backup_models1/dfx_models/umark/run_retargeting.sh ...`
+3. Ensure the `--parlist` file exists when provided by user.
+4. Ensure `--ward-dir` exists when user provides `--par`.
+5. Prefer a `--dry-run` first to verify the resolved command before submitting NetBatch jobs:
+   - `run_retargeting.sh --parlist <path> --dry-run`
+   - `run_retargeting.sh --par <partition> --ward-dir <path> --dry-run`
 
 ## Output style
 1. Print the resolved command from the script output.
