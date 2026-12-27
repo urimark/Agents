@@ -59,10 +59,10 @@ Prepares D2D4 ATPG/SAGE content from zsc15 onto SC8, performs structural and nam
 - **Optional overrides:** `project` (default `cbb_C0`), `mode` (default `stuckat_edt`), `stage-run` (default `retargeting`)
 
 ### Workflow Steps
-1. **Copy from zsc15 (`sccf05013724.zsc15.intel.com`):**
+1. **Copy from zsc15 (`sccf05013724.zsc15.intel.com`) in a clean shell:**
+   - Runs `ssh`/`rsync` in a clean environment (`env -i ...` if invoked from a CTH shell, avoiding OpenSSL `LD_LIBRARY_PATH` conflicts).
    - Captures before/after `du` size snapshots.
-   - `rsync`s `WORK/proj_common`, `WORK`, and `WORK/stuckat_edt/logs` while excluding the heavy `validation/` directory.
-   - Copies only `validation/logs/` into the destination `log/` folder.
+   - `rsync`s `WORK/proj_common`, `WORK/<mode>` (excluding `validation/`), and `WORK/<mode>/log/` (plus `validation/logs/` if present on source).
    - Updates group ownership with `chgrp c2dgusers -R <dest_content_root>`.
 2. **Symlink Resolution:**
    - Scans destination with `find <dest_work_root> -type l` and replaces any symlinks with real copied data so no dangling links remain.
